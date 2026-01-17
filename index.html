@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Railcar Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    #controls {
+      margin-bottom: 20px;
+    }
+
+    #svgContainer {
+      width: 100%;
+      height: 600px;
+      border: 1px solid #ccc;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="controls">
+    <label for="carSelect">Select Railcar:</label>
+    <select id="carSelect">
+      <option value="KRL388000">KRL388000</option>
+      <option value="KRL388001">KRL388001</option>
+      <option value="KRL388002">KRL388002</option>
+    </select>
+  </div>
+
+  <div id="svgContainer"></div>
+
+  <script>
+    function loadCar(carNumber) {
+      fetch(`${carNumber}.svg`)
+        .then(response => response.text())
+        .then(svgText => {
+          const container = document.getElementById("svgContainer");
+          container.innerHTML = svgText;
+
+          const svg = container.querySelector("svg");
+          if (!svg) return;
+
+          // Auto-fit logic
+          const bbox = svg.getBBox();
+          const viewBox = `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`;
+          svg.setAttribute("viewBox", viewBox);
+        })
+        .catch(err => {
+          console.error("Error loading SVG:", err);
+        });
+    }
+
+    // Load default car on startup
+    loadCar("KRL388000");
+
+    // Dropdown listener
+    document.getElementById("carSelect").addEventListener("change", (event) => {
+      const selectedCar = event.target.value;
+      loadCar(selectedCar);
+    });
+  </script>
+
+</body>
+</html>
